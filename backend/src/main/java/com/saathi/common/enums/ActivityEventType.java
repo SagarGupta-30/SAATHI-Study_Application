@@ -1,0 +1,12 @@
+package com.saathi.common.enums;
+
+public enum ActivityEventType {
+    FOCUS_SESSION_COMPLETED,
+    GOAL_COMPLETED,
+    SCHEDULE_COMPLETED,
+    SCHEDULE_SKIPPED,
+    PARTNER_CONNECTED,
+    SHARED_SESSION_COMPLETED,
+    STREAK_MILESTONE,
+    STUDY_MILESTONE
+}
