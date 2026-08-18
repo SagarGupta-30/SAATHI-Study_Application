@@ -28,12 +28,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // Primary STOMP endpoint with SockJS fallback
-        registry.addEndpoint("/ws")
+        registry.addEndpoint("/ws", "/ws-saathi")
                 .setAllowedOriginPatterns("*")
                 .withSockJS();
 
         // Direct WebSocket endpoint without SockJS
-        registry.addEndpoint("/ws")
+        registry.addEndpoint("/ws", "/ws-saathi")
                 .setAllowedOriginPatterns("*");
     }
 

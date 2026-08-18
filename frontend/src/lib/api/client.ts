@@ -132,7 +132,38 @@ export interface PageResponse<T> {
   number: number;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api';
+export function getApiBaseUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    const url = process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, '');
+    return url.endsWith('/api') ? url : `${url}/api`;
+  }
+  if (process.env.NEXT_PUBLIC_API_BASE_URL) {
+    return process.env.NEXT_PUBLIC_API_BASE_URL.replace(/\/+$/, '');
+  }
+  return 'http://localhost:8080/api';
+}
+
+export function getWebSocketUrl(): string {
+  if (process.env.NEXT_PUBLIC_WS_URL) {
+    return process.env.NEXT_PUBLIC_WS_URL;
+  }
+  if (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL) {
+    const apiBase = getApiBaseUrl();
+    const wsBase = apiBase
+      .replace(/^http:\/\//i, 'ws://')
+      .replace(/^https:\/\//i, 'wss://')
+      .replace(/\/api\/?$/, '');
+    return `${wsBase}/ws`;
+  }
+  if (typeof window !== 'undefined') {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const host = window.location.hostname === 'localhost' ? 'localhost:8080' : window.location.host;
+    return `${protocol}//${host}/ws`;
+  }
+  return 'ws://localhost:8080/ws';
+}
+
+const API_BASE_URL = getApiBaseUrl();
 
 let memoryToken: string | null = null;
 
@@ -163,7 +194,7 @@ export async function apiFetch<T>(
     credentials: 'include',
   };
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+  const response = await fetch(`${getApiBaseUrl()}${endpoint}`, config);
 
   if (response.status === 401 && !endpoint.startsWith('/auth/')) {
     try {

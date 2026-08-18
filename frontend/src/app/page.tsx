@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { getApiBaseUrl } from '@/lib/api/client';
 import { 
   BookOpen, 
   Calendar, 
@@ -47,7 +48,7 @@ export default function LandingPage() {
     setLoading(true);
     setError(null);
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api';
+      const baseUrl = getApiBaseUrl();
       const res = await fetch(`${baseUrl}/health`, { cache: 'no-store' });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} - ${res.statusText}`);

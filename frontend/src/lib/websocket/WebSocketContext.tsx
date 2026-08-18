@@ -11,7 +11,9 @@ import {
   sendHeartbeat,
   acceptStudyInvitation,
   declineStudyInvitation,
-  getUnreadNotificationCount
+  getUnreadNotificationCount,
+  getWebSocketUrl,
+  getAccessToken
 } from '@/lib/api/client';
 
 interface WebSocketContextType {
@@ -94,18 +96,17 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
     if (!isAuthenticated || !user) return;
 
     try {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const host = window.location.hostname === 'localhost' ? 'localhost:8080' : window.location.host;
-      const wsUrl = `${protocol}//${host}/ws`;
-
+      const wsUrl = getWebSocketUrl();
       const ws = new WebSocket(wsUrl);
       socketRef.current = ws;
 
       ws.onopen = () => {
         setIsConnected(true);
-        // Send STOMP CONNECT frame
+        // Send STOMP CONNECT frame with Bearer token if available
+        const token = getAccessToken();
+        const authHeader = token ? `Authorization:Bearer ${token}\n` : '';
         const connectFrame =
-          'CONNECT\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\0';
+          `CONNECT\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n${authHeader}\n\0`;
         ws.send(connectFrame);
       };
 

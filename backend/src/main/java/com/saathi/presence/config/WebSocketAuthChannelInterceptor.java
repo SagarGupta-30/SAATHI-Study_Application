@@ -75,6 +75,14 @@ public class WebSocketAuthChannelInterceptor implements ChannelInterceptor {
                     log.warn("WebSocket authentication error: {}", e.getMessage());
                 }
             }
+        } else if (accessor != null && StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
+            String destination = accessor.getDestination();
+            if (destination != null && (destination.startsWith("/user/") || destination.startsWith("/topic/shared-sessions/"))) {
+                if (accessor.getUser() == null) {
+                    log.warn("Unauthorized WebSocket SUBSCRIBE attempt to destination: {}", destination);
+                    throw new org.springframework.security.access.AccessDeniedException("Authentication required to subscribe to private destinations");
+                }
+            }
         } else if (accessor != null && StompCommand.DISCONNECT.equals(accessor.getCommand())) {
             if (accessor.getUser() instanceof UsernamePasswordAuthenticationToken auth && auth.getPrincipal() instanceof User user) {
                 presenceService.setUserOffline(user);

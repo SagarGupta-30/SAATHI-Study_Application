@@ -12,7 +12,9 @@ import {
   pauseSharedSession,
   resumeSharedSession,
   finishSharedSession,
-  leaveSharedSession
+  leaveSharedSession,
+  getWebSocketUrl,
+  getAccessToken
 } from '@/lib/api/client';
 import {
   Users,
@@ -108,13 +110,14 @@ export default function SharedFocusSessionPage() {
     if (!sessionId || typeof window === 'undefined') return;
 
     try {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const host = window.location.hostname === 'localhost' ? 'localhost:8080' : window.location.host;
-      const ws = new WebSocket(`${protocol}//${host}/ws`);
+      const wsUrl = getWebSocketUrl();
+      const ws = new WebSocket(wsUrl);
       socketRef.current = ws;
 
       ws.onopen = () => {
-        const connectFrame = 'CONNECT\naccept-version:1.2,1.1,1.0\n\n\0';
+        const token = getAccessToken();
+        const authHeader = token ? `Authorization:Bearer ${token}\n` : '';
+        const connectFrame = `CONNECT\naccept-version:1.2,1.1,1.0\n${authHeader}\n\0`;
         ws.send(connectFrame);
       };
 
